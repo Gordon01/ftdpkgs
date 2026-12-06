@@ -3,7 +3,7 @@
 { self, ... }:
 {
   flake.modules.homeManager.ai =
-    { config, ... }:
+    { pkgs, config, ... }:
     let
       mlx = config.services.mlx-lm;
       mlxUrl = "http://${mlx.host}:${toString mlx.port}/v1";
@@ -14,13 +14,14 @@
         self.modules.homeManager.open-webui
       ];
 
+      home.packages = with pkgs; [ huggingface-cli ];
       services.open-webui.openai.baseUrls = [ mlxUrl ];
 
       programs.opencode = {
         enable = true;
         context = ./agent-instructions.md;
         settings = {
-          model = "github-copilot/claude-opus-4.8";
+          model = "github-copilot/auto";
           provider.mlx = {
             npm = "@ai-sdk/openai-compatible";
             name = "MacBook";

@@ -14,6 +14,7 @@
         name = "Alexander Sergeev";
         email = "etc9053@gmail.com";
       };
+      gh.enable = true;
       tmux = {
         enable = true;
         mouse = true;
