@@ -19,6 +19,19 @@
         enableCompletion = true;
         autosuggestion.enable = true;
         syntaxHighlighting.enable = true;
+        history.share = true;
+        initContent = ''
+          # Up/Down skip commands imported from other running shells; Ctrl+R stays global.
+          _local_history_movement() {
+            zle set-local-history -n 1
+            zle ".$WIDGET"
+            local ret=$?
+            zle set-local-history -n 0
+            return $ret
+          }
+          zle -N up-line-or-history _local_history_movement
+          zle -N down-line-or-history _local_history_movement
+        '';
       };
       fzf = {
         enable = true;
