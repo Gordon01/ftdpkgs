@@ -9,7 +9,7 @@
 {
   flake.nixosConfigurations.cloud = inputs.nixpkgs.lib.nixosSystem {
     modules = [
-      ({ config, ... }: {
+      ({ config, pkgs, ... }: {
         imports = [
           inputs.disko.nixosModules.disko
           self.modules.nixos.asergeev
@@ -59,13 +59,34 @@
         };
 
         networking.firewall = {
-          allowedTCPPorts = [ config.home-manager.users.${linuxUser}.services.rendezvous.httpPort ];
+          allowedTCPPorts = [
+            8123
+            config.home-manager.users.${linuxUser}.services.rendezvous.httpPort
+          ];
           allowedUDPPorts = [ config.home-manager.users.${linuxUser}.services.rendezvous.udpPort ];
+        };
+
+        systemd.services.home-assistant-forward = {
+          description = "Forward public Home Assistant connections to WSL";
+          wantedBy = [ "multi-user.target" ];
+          wants = [ "network-online.target" ];
+          after = [ "network-online.target" ];
+          serviceConfig = {
+            ExecStart = "${pkgs.socat}/bin/socat TCP4-LISTEN:8123,bind=0.0.0.0,reuseaddr,fork TCP4:127.0.0.1:18123";
+            DynamicUser = true;
+            Restart = "always";
+            RestartSec = 5;
+          };
         };
 
         security.sudo.wheelNeedsPassword = false;
 
-        users.users.${linuxUser}.openssh.authorizedKeys.keyFiles = [ ../keys/id_home_win.pub ];
+        users.users.${linuxUser}.openssh.authorizedKeys = {
+          keyFiles = [ ../keys/id_home_win.pub ];
+          keys = [
+            ''restrict,port-forwarding,permitopen="127.0.0.1:18123",permitlisten="127.0.0.1:18123",command="false" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAuIU/5Su6g7Q7VYKIXENkehpLmocL/NwZ9fLP5w1Ope home-assistant-cloud-tunnel''
+          ];
+        };
 
         home-manager.users.${linuxUser} = {
           imports = [ inputs.cource.homeModules.rendezvous ];

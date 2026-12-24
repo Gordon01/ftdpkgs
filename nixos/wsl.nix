@@ -29,6 +29,45 @@
           X11UseLocalhost = true;
         };
 
+        programs.ssh.knownHosts.home-assistant-cloud.publicKey =
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHBfHh46NeR09gQtc846P52V4eZyzk5KCaa5f2oHS+/Q";
+
+        systemd.services.home-assistant-cloud-tunnel = {
+          description = "Reverse SSH tunnel for public Home Assistant access";
+          wantedBy = [ "multi-user.target" ];
+          wants = [ "network-online.target" ];
+          after = [ "network-online.target" ];
+          serviceConfig = {
+            User = linuxUser;
+            ExecStart = "${pkgs.openssh}/bin/ssh -NT -o BatchMode=yes -o ExitOnForwardFailure=yes -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/dev/null -o GlobalKnownHostsFile=/etc/ssh/ssh_known_hosts -o HostKeyAlias=home-assistant-cloud -o IdentitiesOnly=yes -i /home/${linuxUser}/.ssh/home-assistant-cloud-tunnel -R 127.0.0.1:18123:127.0.0.1:8123 ${linuxUser}@45.151.30.139";
+            Restart = "always";
+            RestartSec = 5;
+          };
+        };
+
+        services.mosquitto = {
+          enable = true;
+          persistence = true;
+          listeners = [
+            {
+              address = "127.0.0.1";
+              port = 1883;
+              settings.listener_allow_anonymous = true;
+              omitPasswordAuth = true;
+              acl = [
+                "topic read homeassistant/#"
+                "topic write homeassistant/status"
+                "topic write homeassistant/+/+/config"
+                "topic read plestev/mac-dev/#"
+                "topic write plestev/mac-dev/availability"
+                "topic write plestev/mac-dev/+/+"
+                "topic write plestev/mac-dev/+/+/state"
+                "topic write plestev/mac-dev/+/+/set"
+              ];
+            }
+          ];
+        };
+
         environment.systemPackages = [ pkgs.xorg.xauth ];
 
         nixpkgs.hostPlatform = "x86_64-linux";
