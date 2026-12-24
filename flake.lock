@@ -146,7 +146,7 @@
         "type": "github"
       }
     },
-    "fast-sync": {
+    "filanori": {
       "inputs": {
         "flake-parts": "flake-parts_3",
         "import-tree": "import-tree_2",
@@ -157,13 +157,13 @@
         "lastModified": 1796569743,
         "narHash": "sha256-WcPr42Tx9nRwa7tr7QgGilb/6mMEUDAHoFXD4D8fCh4=",
         "owner": "Gordon01",
-        "repo": "fast-sync",
+        "repo": "filanori",
         "rev": "c68101054a3756422a20725c4d9652f643ec2b02",
         "type": "github"
       },
       "original": {
         "owner": "Gordon01",
-        "repo": "fast-sync",
+        "repo": "filanori",
         "type": "github"
       }
     },
@@ -646,7 +646,7 @@
         "cource": "cource",
         "determinate": "determinate",
         "disko": "disko",
-        "fast-sync": "fast-sync",
+        "filanori": "filanori",
         "flake-parts": "flake-parts_4",
         "home-manager": "home-manager",
         "import-tree": "import-tree_3",
@@ -697,7 +697,7 @@
     "treefmt-nix_2": {
       "inputs": {
         "nixpkgs": [
-          "fast-sync",
+          "filanori",
           "nixpkgs"
         ]
       },

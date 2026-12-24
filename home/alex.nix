@@ -30,6 +30,7 @@
       element-desktop
       maccy
       patch
+      inputs.filanori.packages.${stdenv.hostPlatform.system}.phonecp
     ];
     services.open-webui.enable = true;
     services.mlx-lm.enable = true;

@@ -38,7 +38,7 @@
 
     llm-agents.url = "github:numtide/llm-agents.nix";
 
-    fast-sync.url = "github:Gordon01/fast-sync";
+    filanori.url = "github:Gordon01/filanori";
 
     cource = {
       url = "git+https://gitverse.ru/sb-rs/cource";
