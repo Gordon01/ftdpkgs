@@ -34,31 +34,23 @@ on WSL.
 
 ## Plestev MQTT development
 
-Mosquitto accepts anonymous MQTT clients on WSL at `127.0.0.1:1883` for local
-development. No secret files are needed. Local clients and clients with an SSH
-tunnel share the same topic permissions; do not expose this listener to the
-network. After deploying the WSL profile, check `systemctl status mosquitto` on
-WSL.
+Mosquitto accepts anonymous MQTT clients on WSL at `127.0.0.1:1883`.
+Tailscale Serve makes it available as `wsl:1883` only to devices permitted
+by the existing tailnet policy. All clients share the same MQTT topic
+permissions. Do not expose this broker to the LAN or internet. After deploying
+WSL, check `systemctl status mosquitto mosquitto-tailnet` and
+`journalctl -b -u mosquitto-tailnet` on WSL.
 
 In Home Assistant, add or reconfigure the **MQTT** integration with broker
 `127.0.0.1` and port `1883`. Leave the MQTT username and password blank. Keep
 the discovery prefix `homeassistant` and status topic `homeassistant/status`.
-Home Assistant's own login is unchanged. To access its UI privately, open this
-tunnel from the Mac and visit <http://127.0.0.1:18123/>:
+Home Assistant's own login is unchanged. From the Mac, open
+<http://wsl:8123/> over Tailscale.
 
-```sh
-ssh -NT -o ExitOnForwardFailure=yes -L 127.0.0.1:18123:127.0.0.1:8123 wsl
-```
-
-For Plestev on the Mac, keep this separate tunnel open while debugging:
-
-```sh
-ssh -NT -o ExitOnForwardFailure=yes -L 127.0.0.1:11883:127.0.0.1:1883 wsl
-```
-
-Use broker `127.0.0.1:11883` and installation ID `mac-dev` in Plestev's Mac
-debug profile. Omit `username_env` and `password_env` from `[mqtt]`. SSH
-encrypts traffic between hosts; MQTT itself only listens on loopback. After
-Plestev subscribes, reload the Home Assistant MQTT integration if the simulated
-devices are unavailable: Plestev waits for a fresh `online` announcement and
-ignores retained presence in the debug profile.
+In Plestev's Mac debug profile, use broker `wsl:1883`, installation ID `mac-dev`,
+`tls = false`, and `allow_plaintext_remote = true`. Omit `username_env` and
+`password_env` from `[mqtt]`. Tailscale encrypts the traffic between hosts, so
+no SSH tunnel or MQTT TLS is needed. After Plestev subscribes, reload the Home
+Assistant MQTT integration if the simulated devices are unavailable: Plestev
+waits for a fresh `online` announcement and ignores retained presence in the
+debug profile.

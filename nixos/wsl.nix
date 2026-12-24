@@ -68,6 +68,25 @@
           ];
         };
 
+        systemd.services.mosquitto-tailnet = {
+          description = "Expose the loopback MQTT broker to the tailnet";
+          wantedBy = [
+            "multi-user.target"
+            "tailscaled.service"
+          ];
+          partOf = [ "tailscaled.service" ];
+          wants = [ "mosquitto.service" ];
+          after = [
+            "tailscaled.service"
+            "mosquitto.service"
+          ];
+          serviceConfig = {
+            ExecStart = "${pkgs.tailscale}/bin/tailscale serve --yes --tcp=1883 tcp://127.0.0.1:1883";
+            Restart = "always";
+            RestartSec = 5;
+          };
+        };
+
         environment.systemPackages = [ pkgs.xorg.xauth ];
 
         nixpkgs.hostPlatform = "x86_64-linux";
